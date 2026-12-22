@@ -1,0 +1,3080 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LibraSense | Intelligent Library</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+:root {
+    --bg: #f4f7fb;
+    --surface: #ffffff;
+    --sidebar: #111c35;
+    --sidebar-light: #1b2b4c;
+    --primary: #4361ee;
+    --primary-light: #edf0ff;
+    --text: #1c2740;
+    --muted: #78839b;
+    --border: #e7ebf2;
+    --green: #16a36a;
+    --green-bg: #e8f8f0;
+    --red: #e34c5c;
+    --red-bg: #fff0f1;
+    --orange: #e99a35;
+    --orange-bg: #fff5e7;
+    --shadow: 0 5px 22px rgba(25, 40, 75, .06);
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+}
+
+button, input, select {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+.app {
+    display: flex;
+    min-height: 100vh;
+}
+
+.sidebar {
+    width: 250px;
+    background: var(--sidebar);
+    color: white;
+    padding: 25px 16px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 5px 10px 30px;
+}
+
+.brand-icon {
+    width: 42px;
+    height: 42px;
+    background: var(--primary);
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    font-size: 22px;
+}
+
+.brand h2 {
+    font-size: 19px;
+    letter-spacing: .5px;
+}
+
+.brand small {
+    display: block;
+    color: #aab7d0;
+    font-size: 11px;
+    margin-top: 4px;
+}
+
+.nav-label {
+    color: #8291ad;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    padding: 14px 12px 10px;
+}
+
+.nav-button {
+    width: 100%;
+    border: none;
+    background: transparent;
+    color: #aebbd2;
+    text-align: left;
+    padding: 12px 13px;
+    border-radius: 9px;
+    margin: 3px 0;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    transition: .2s;
+}
+
+.nav-button:hover,
+.nav-button.active {
+    color: white;
+    background: var(--sidebar-light);
+}
+
+.nav-button.active {
+    border-left: 3px solid #7087ff;
+}
+
+.nav-icon {
+    width: 20px;
+    text-align: center;
+    font-size: 16px;
+}
+
+.sidebar-footer {
+    margin-top: auto;
+    padding: 15px 12px;
+    border-top: 1px solid #293651;
+    color: #9eacc5;
+    font-size: 11px;
+    line-height: 1.8;
+}
+
+.connection-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #e5a33d;
+    margin-right: 6px;
+}
+
+.main {
+    flex: 1;
+    min-width: 0;
+}
+
+.topbar {
+    height: 76px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 30px;
+    gap: 15px;
+}
+
+.topbar h1 {
+    font-size: 21px;
+}
+
+.topbar p {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 5px;
+}
+
+.top-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.status-pill {
+    background: var(--orange-bg);
+    color: #a76b19;
+    border-radius: 20px;
+    padding: 8px 12px;
+    font-size: 11px;
+    font-weight: bold;
+}
+
+.status-pill.online {
+    background: var(--green-bg);
+    color: var(--green);
+}
+
+.content {
+    padding: 28px;
+    max-width: 1600px;
+    margin: auto;
+}
+
+.page {
+    display: none;
+}
+
+.page.active {
+    display: block;
+}
+
+.page-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 22px;
+    flex-wrap: wrap;
+}
+
+.page-heading h2 {
+    font-size: 19px;
+}
+
+.page-heading p {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 6px;
+}
+
+.button {
+    border: none;
+    border-radius: 8px;
+    padding: 10px 15px;
+    font-size: 12px;
+    font-weight: bold;
+    background: var(--primary);
+    color: white;
+}
+
+.button:hover {
+    opacity: .88;
+}
+
+.button.secondary {
+    background: #edf0f7;
+    color: var(--text);
+}
+
+.button.danger {
+    background: var(--red-bg);
+    color: var(--red);
+}
+
+.button.success {
+    background: var(--green-bg);
+    color: var(--green);
+}
+
+.button.small {
+    padding: 7px 10px;
+    font-size: 11px;
+}
+
+.grid {
+    display: grid;
+    gap: 17px;
+}
+
+.kpi-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin-bottom: 20px;
+}
+
+.card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 19px;
+    box-shadow: var(--shadow);
+    min-width: 0;
+}
+
+.kpi-label {
+    color: var(--muted);
+    font-size: 12px;
+    margin-bottom: 13px;
+}
+
+.kpi-value {
+    font-size: 27px;
+    font-weight: bold;
+}
+
+.kpi-sub {
+    color: var(--muted);
+    font-size: 11px;
+    margin-top: 8px;
+}
+
+.kpi-icon {
+    float: right;
+    width: 36px;
+    height: 36px;
+    display: grid;
+    place-items: center;
+    border-radius: 10px;
+    background: var(--primary-light);
+    font-size: 17px;
+}
+
+.two-col {
+    grid-template-columns: 1.5fr 1fr;
+    margin-bottom: 18px;
+}
+
+.three-col {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.card-title {
+    font-size: 14px;
+    font-weight: bold;
+    margin-bottom: 5px;
+}
+
+.card-subtitle {
+    color: var(--muted);
+    font-size: 11px;
+    margin-bottom: 18px;
+}
+
+.big-status {
+    padding: 23px;
+    border-radius: 11px;
+    background: var(--green-bg);
+    color: var(--green);
+    margin-top: 15px;
+}
+
+.big-status.noise {
+    background: var(--red-bg);
+    color: var(--red);
+}
+
+.big-status h3 {
+    font-size: 21px;
+    margin-bottom: 7px;
+}
+
+.big-status p {
+    font-size: 12px;
+}
+
+.metric-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+}
+
+.metric-row:last-child {
+    border-bottom: none;
+}
+
+.metric-row span:first-child {
+    color: var(--muted);
+}
+
+.metric-row strong {
+    overflow-wrap: anywhere;
+    text-align: right;
+}
+
+.badge {
+    display: inline-block;
+    border-radius: 20px;
+    padding: 5px 9px;
+    font-size: 10px;
+    font-weight: bold;
+    background: #edf0f7;
+    color: #5d6880;
+}
+
+.badge.green {
+    background: var(--green-bg);
+    color: var(--green);
+}
+
+.badge.red {
+    background: var(--red-bg);
+    color: var(--red);
+}
+
+.badge.orange {
+    background: var(--orange-bg);
+    color: #aa741f;
+}
+
+.badge.blue {
+    background: var(--primary-light);
+    color: var(--primary);
+}
+
+.table-wrap {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 620px;
+}
+
+th {
+    color: var(--muted);
+    text-align: left;
+    font-size: 10px;
+    font-weight: bold;
+    padding: 12px 10px;
+    background: #fafbfe;
+    white-space: nowrap;
+}
+
+td {
+    padding: 13px 10px;
+    border-top: 1px solid var(--border);
+    font-size: 11px;
+    white-space: nowrap;
+}
+
+.empty {
+    padding: 25px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px;
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.field label {
+    font-size: 11px;
+    color: var(--muted);
+}
+
+.field input,
+.field select {
+    width: 100%;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 11px;
+    outline: none;
+    background: white;
+    color: var(--text);
+    font-size: 12px;
+}
+
+.field input:focus,
+.field select:focus {
+    border-color: var(--primary);
+}
+
+.form-actions {
+    margin-top: 17px;
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.upload-area {
+    border: 2px dashed #d5dced;
+    border-radius: 12px;
+    padding: 25px;
+    text-align: center;
+    background: #fafbff;
+}
+
+.upload-area input {
+    max-width: 100%;
+    margin: 15px auto;
+    font-size: 12px;
+}
+
+.result-box {
+    margin-top: 15px;
+    padding: 13px;
+    border-radius: 9px;
+    background: #f3f5fa;
+    font-size: 12px;
+    line-height: 1.8;
+    overflow-wrap: anywhere;
+}
+
+.result-box.error {
+    background: var(--red-bg);
+    color: var(--red);
+}
+
+.result-box.success {
+    background: var(--green-bg);
+    color: var(--green);
+}
+
+.chart-box {
+    height: 260px;
+    position: relative;
+}
+
+.notice {
+    background: var(--orange-bg);
+    color: #91611c;
+    padding: 12px;
+    border-radius: 9px;
+    font-size: 11px;
+    line-height: 1.6;
+    margin-bottom: 16px;
+}
+
+.notification-item {
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.notification-item:last-child {
+    border-bottom: none;
+}
+
+.notification-item h4 {
+    font-size: 12px;
+    margin-bottom: 6px;
+}
+
+.notification-item p {
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+.notification-item small {
+    color: var(--muted);
+    font-size: 10px;
+    display: block;
+    margin-top: 7px;
+}
+
+.section-gap {
+    margin-top: 18px;
+}
+
+.inline-actions {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.toast {
+    position: fixed;
+    right: 22px;
+    bottom: 22px;
+    background: #17243f;
+    color: white;
+    padding: 13px 18px;
+    border-radius: 9px;
+    font-size: 12px;
+    box-shadow: var(--shadow);
+    z-index: 100;
+    display: none;
+    max-width: 350px;
+}
+
+.loading {
+    opacity: .65;
+}
+
+@media(max-width: 1000px) {
+    .kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .two-col {
+        grid-template-columns: 1fr;
+    }
+
+    .three-col {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+@media(max-width: 700px) {
+    .app {
+        flex-direction: column;
+    }
+
+    .sidebar {
+        width: 100%;
+        padding: 12px;
+    }
+
+    .brand {
+        padding: 5px 8px 12px;
+    }
+
+    .sidebar nav {
+        display: flex;
+        overflow-x: auto;
+        gap: 5px;
+    }
+
+    .nav-label,
+    .sidebar-footer {
+        display: none;
+    }
+
+    .nav-button {
+        width: auto;
+        flex-shrink: 0;
+        padding: 10px;
+        font-size: 11px;
+    }
+
+    .nav-button.active {
+        border-left: none;
+        border-bottom: 2px solid #7087ff;
+    }
+
+    .topbar {
+        height: auto;
+        padding: 16px;
+    }
+
+    .topbar h1 {
+        font-size: 17px;
+    }
+
+    .content {
+        padding: 16px;
+    }
+
+    .three-col,
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .kpi-value {
+        font-size: 23px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+    <aside class="sidebar">
+
+        <div class="brand">
+            <div class="brand-icon">📚</div>
+            <div>
+                <h2>LibraSense</h2>
+                <small>INTELLIGENT LIBRARY</small>
+            </div>
+        </div>
+
+        <div class="nav-label">Main menu</div>
+
+        <nav>
+            <button class="nav-button active" data-page="overview">
+                <span class="nav-icon">▦</span> Overview
+            </button>
+
+            <button class="nav-button" data-page="monitor">
+                <span class="nav-icon">◉</span> Live Monitor
+            </button>
+
+            <button class="nav-button" data-page="audio">
+                <span class="nav-icon">♫</span> Audio Analysis
+            </button>
+
+            <button class="nav-button" data-page="alerts">
+                <span class="nav-icon">⚠</span> Alerts
+            </button>
+
+            <button class="nav-button" data-page="notifications">
+                <span class="nav-icon">♧</span> Notifications
+            </button>
+
+            <button class="nav-button" data-page="analytics">
+                <span class="nav-icon">▥</span> Analytics
+            </button>
+
+            <button class="nav-button" data-page="environment">
+                <span class="nav-icon">☀</span> Environment
+            </button>
+
+            <button class="nav-button" data-page="occupancy">
+                <span class="nav-icon">♙</span> Occupancy
+            </button>
+
+            <button class="nav-button" data-page="microphones">
+                <span class="nav-icon">♬</span> Microphones
+            </button>
+
+            <div class="nav-label">System management</div>
+
+            <button class="nav-button" data-page="actuators">
+                <span class="nav-icon">⚙</span> Actuators
+            </button>
+
+            <button class="nav-button" data-page="settings">
+                <span class="nav-icon">☷</span> Settings
+            </button>
+
+            <button class="nav-button" data-page="system">
+                <span class="nav-icon">ⓘ</span> System Info
+            </button>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div>
+                <span class="connection-dot" id="sidebarDot"></span>
+                <span id="sidebarConnection">Connecting...</span>
+            </div>
+            LibraSense Dashboard<br>
+            Library-wide monitoring
+        </div>
+
+    </aside>
+
+    <main class="main">
+
+        <header class="topbar">
+            <div>
+                <h1 id="topTitle">Overview</h1>
+                <p>Library-wide intelligent monitoring system</p>
+            </div>
+
+            <div class="top-actions">
+                <span class="status-pill" id="connectionStatus">
+                    Connecting...
+                </span>
+
+                <button class="button secondary" onclick="refreshAll()">
+                    ↻ Refresh
+                </button>
+            </div>
+        </header>
+
+        <div class="content">
+
+            <!-- OVERVIEW -->
+
+            <section class="page active" id="page-overview">
+
+                <div class="page-heading">
+                    <div>
+                        <h2>Library Overview</h2>
+                        <p>Real-time summary of the LibraSense system.</p>
+                    </div>
+                    <span class="badge blue">LIBRARY-WIDE</span>
+                </div>
+
+                <div class="grid kpi-grid">
+
+                    <div class="card">
+                        <span class="kpi-icon">◉</span>
+                        <div class="kpi-label">Total Events</div>
+                        <div class="kpi-value" id="totalEvents">0</div>
+                        <div class="kpi-sub">Recorded audio readings</div>
+                    </div>
+
+                    <div class="card">
+                        <span class="kpi-icon">⚠</span>
+                        <div class="kpi-label">Confirmed Noise Events</div>
+                        <div class="kpi-value" id="noiseEvents">0</div>
+                        <div class="kpi-sub">Confirmed alert events</div>
+                    </div>
+
+                    <div class="card">
+                        <span class="kpi-icon">♧</span>
+                        <div class="kpi-label">Active Notifications</div>
+                        <div class="kpi-value" id="activeAlerts">0</div>
+                        <div class="kpi-sub">New or under review</div>
+                    </div>
+
+                    <div class="card">
+                        <span class="kpi-icon">●</span>
+                        <div class="kpi-label">Unread Notifications</div>
+                        <div class="kpi-value" id="unreadCount">0</div>
+                        <div class="kpi-sub">In-site notifications</div>
+                    </div>
+
+                </div>
+
+                <div class="grid two-col">
+
+                    <div class="card">
+                        <div class="card-title">Current Noise Status</div>
+                        <div class="card-subtitle">
+                            AI noise monitoring for the entire library
+                        </div>
+
+                        <div class="big-status" id="noiseStatusBox">
+                            <h3 id="noiseStatusTitle">Waiting for data</h3>
+                            <p id="noiseStatusDescription">
+                                The system is waiting for an audio reading.
+                            </p>
+                        </div>
+
+                        <div class="metric-row">
+                            <span>Confirmation readings</span>
+                            <strong id="confirmationCount">0</strong>
+                        </div>
+
+                        <div class="metric-row">
+                            <span>Noise duration</span>
+                            <strong id="noiseDuration">0 seconds</strong>
+                        </div>
+
+                        <div class="metric-row">
+                            <span>Next repeat notification</span>
+                            <strong id="nextAlert">--</strong>
+                        </div>
+
+                        <div class="metric-row">
+                            <span>Monitoring scope</span>
+                            <strong>Entire library</strong>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-title">Latest AI Reading</div>
+                        <div class="card-subtitle">
+                            Most recent record stored in the database
+                        </div>
+
+                        <div class="metric-row">
+                            <span>Classification</span>
+                            <strong id="latestClassification">No data</strong>
+                        </div>
+
+                        <div class="metric-row">
+                            <span>Confidence</span>
+                            <strong id="latestConfidence">--</strong>
+                        </div>
+
+                        <div class="metric-row">
+                            <span>Noise score</span>
+                            <strong id="latestNoiseScore">--</strong>
+                        </div>
+
+                        <div class="metric-row">
+                            <span>RMS energy</span>
+                            <strong id="latestRms">--</strong>
+                        </div>
+
+                        <div class="metric-row">
+                            <span>Microphone ID</span>
+                            <strong id="latestMic">--</strong>
+                        </div>
+
+                        <div class="metric-row">
+                            <span>Timestamp</span>
+                            <strong id="latestTime">--</strong>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="card">
+                    <div class="card-title">Recent Audio Events</div>
+                    <div class="card-subtitle">
+                        Latest records from the library database
+                    </div>
+
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Classification</th>
+                                    <th>Confidence</th>
+                                    <th>RMS</th>
+                                    <th>Confirmed</th>
+                                    <th>Time</th>
+                                </tr>
+                            </thead>
+                            <tbody id="recentEventsBody">
+                                <tr><td colspan="6" class="empty">Loading...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </section>
+
+
+            <!-- LIVE MONITOR -->
+
+            <section class="page" id="page-monitor">
+
+                <div class="page-heading">
+                    <div>
+                        <h2>Live Noise Monitor</h2>
+                        <p>Library-wide noise detection and confirmation cycle.</p>
+                    </div>
+                </div>
+
+                <div class="grid two-col">
+
+                    <div class="card">
+                        <div class="card-title">Monitoring State</div>
+                        <div class="card-subtitle">
+                            Current state from the backend
+                        </div>
+
+                        <div class="big-status" id="monitorStatusBox">
+                            <h3 id="monitorStatusTitle">Waiting</h3>
+                            <p id="monitorStatusDescription">Waiting for readings.</p>
+                        </div>
+
+                        <div class="metric-row">
+                            <span>Noise active</span>
+                            <strong id="monitorActive">No</strong>
+                        </div>
+
+                        <div class="metric-row">
+                            <span>Consecutive readings</span>
+                            <strong id="monitorStreak">0</strong>
+                        </div>
+
+                        <div class="metric-row">
+                            <span>First noise reading</span>
+                            <strong id="firstNoiseAt">--</strong>
+                        </div>
+
+                        <div class="metric-row">
+                            <span>First alert</span>
+                            <strong id="firstAlertAt">--</strong>
+                        </div>
+
+                        <div class="metric-row">
+                            <span>Last alert</span>
+                            <strong id="lastAlertAt">--</strong>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-title">Monitoring Configuration</div>
+                        <div class="card-subtitle">
+                            Current backend measurement intervals
+                        </div>
+
+                        <div class="metric-row">
+                            <span>Measurement interval</span>
+                            <strong>40 seconds</strong>
+                        </div>
+
+                        <div class="metric-row">
+                            <span>Required noise readings</span>
+                            <strong id="requiredReadings">2</strong>
+                        </div>
+
+                        <div class="metric-row">
+                            <span>Repeat notification interval</span>
+                            <strong>180 seconds</strong>
+                        </div>
+
+                        <div class="metric-row">
+                            <span>Minimum RMS</span>
+                            <strong id="minimumRmsDisplay">0.02</strong>
+                        </div>
+
+                        <div class="metric-row">
+                            <span>Noise score threshold</span>
+                            <strong id="thresholdDisplay">0.65</strong>
+                        </div>
+
+                        <div class="notice section-gap">
+                            The dashboard refreshes its displayed information
+                            every few seconds. This does not create new audio
+                            measurements. New measurements must be sent to
+                            the backend separately.
+                        </div>
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- AUDIO ANALYSIS -->
+
+            <section class="page" id="page-audio">
+
+                <div class="page-heading">
+                    <div>
+                        <h2>Audio Analysis</h2>
+                        <p>Upload an audio file for classification by the trained AI model.</p>
+                    </div>
+                </div>
+
+                <div class="grid two-col">
+
+                    <div class="card">
+                        <div class="card-title">Upload Audio File</div>
+                        <div class="card-subtitle">
+                            The backend extracts 40 MFCC features and
+                            calculates RMS separately.
+                        </div>
+
+                        <div class="upload-area">
+                            <div style="font-size:32px;">♫</div>
+                            <h3 style="font-size:14px;margin-top:10px;">
+                                Select an audio file
+                            </h3>
+                            <p style="font-size:11px;color:var(--muted);margin-top:6px;">
+                                Maximum upload size: 20 MB
+                            </p>
+
+                            <input type="file" id="audioFile" accept="audio/*">
+
+                            <br>
+
+                            <button class="button" id="uploadButton" onclick="uploadAudio()">
+                                Analyze Audio
+                            </button>
+                        </div>
+
+                        <div id="audioResult" class="result-box">
+                            No audio has been analyzed yet.
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-title">AI Model Information</div>
+                        <div class="card-subtitle">
+                            Feature extraction must match the training pipeline.
+                        </div>
+
+                        <div class="metric-row">
+                            <span>Model status</span>
+                            <strong id="audioModelStatus">Checking...</strong>
+                        </div>
+
+                        <div class="metric-row">
+                            <span>Feature extraction</span>
+                            <strong>MFCC</strong>
+                        </div>
+
+                        <div class="metric-row">
+                            <span>MFCC coefficients</span>
+                            <strong>20</strong>
+                        </div>
+
+                        <div class="metric-row">
+                            <span>MFCC means</span>
+                            <strong>20</strong>
+                        </div>
+
+                        <div class="metric-row">
+                            <span>MFCC standard deviations</span>
+                            <strong>20</strong>
+                        </div>
+
+                        <div class="metric-row">
+                            <span>Total model features</span>
+                            <strong>40</strong>
+                        </div>
+
+                        <div class="metric-row">
+                            <span>Class 0</span>
+                            <strong><span class="badge green">Normal</span></strong>
+                        </div>
+
+                        <div class="metric-row">
+                            <span>Class 1</span>
+                            <strong><span class="badge red">Noise</span></strong>
+                        </div>
+
+                        <div class="notice section-gap">
+                            RMS is a separate measurement. It is not included
+                            in the model's 40-feature input.
+                        </div>
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- ALERTS -->
+
+            <section class="page" id="page-alerts">
+
+                <div class="page-heading">
+                    <div>
+                        <h2>Noise Alerts</h2>
+                        <p>Confirmed noise events recorded by the backend.</p>
+                    </div>
+
+                    <button class="button secondary" onclick="loadAlerts()">
+                        ↻ Refresh
+                    </button>
+                </div>
+
+                <div class="card">
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Event ID</th>
+                                    <th>Classification</th>
+                                    <th>Severity</th>
+                                    <th>RMS</th>
+                                    <th>Duration</th>
+                                    <th>Status</th>
+                                    <th>Created</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="alertsBody">
+                                <tr><td colspan="8" class="empty">Loading alerts...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </section>
+
+
+            <!-- NOTIFICATIONS -->
+
+            <section class="page" id="page-notifications">
+
+                <div class="page-heading">
+                    <div>
+                        <h2>Notification Center</h2>
+                        <p>Notifications stored in the LibraSense database.</p>
+                    </div>
+
+                    <span class="badge blue" id="notificationBadge">
+                        0 unread
+                    </span>
+                </div>
+
+                <div class="card">
+                    <div id="notificationsList">
+                        <div class="empty">Loading notifications...</div>
+                    </div>
+                </div>
+
+            </section>
+
+
+            <!-- ANALYTICS -->
+
+            <section class="page" id="page-analytics">
+
+                <div class="page-heading">
+                    <div>
+                        <h2>Analytics & Reports</h2>
+                        <p>Statistical analysis of recorded library events.</p>
+                    </div>
+
+                    <button class="button" onclick="exportReport()">
+                        ↓ Export CSV
+                    </button>
+                </div>
+
+                <div class="grid kpi-grid">
+
+                    <div class="card">
+                        <div class="kpi-label">Total Events</div>
+                        <div class="kpi-value" id="analyticsTotal">0</div>
+                    </div>
+
+                    <div class="card">
+                        <div class="kpi-label">Noise Events</div>
+                        <div class="kpi-value" id="analyticsNoise">0</div>
+                    </div>
+
+                    <div class="card">
+                        <div class="kpi-label">Active Notifications</div>
+                        <div class="kpi-value" id="analyticsActive">0</div>
+                    </div>
+
+                    <div class="card">
+                        <div class="kpi-label">Unread Notifications</div>
+                        <div class="kpi-value" id="analyticsUnread">0</div>
+                    </div>
+
+                </div>
+
+                <div class="grid two-col">
+
+                    <div class="card">
+                        <div class="card-title">Confirmed Noise by Hour</div>
+                        <div class="card-subtitle">
+                            Distribution based on recorded event timestamps
+                        </div>
+                        <div class="chart-box">
+                            <canvas id="hourChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-title">Normal vs Noise</div>
+                        <div class="card-subtitle">
+                            Based on the currently retrieved event records
+                        </div>
+                        <div class="chart-box">
+                            <canvas id="classificationChart"></canvas>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="card section-gap">
+                    <div class="card-title">Report Information</div>
+                    <div class="metric-row">
+                        <span>Monitoring scope</span>
+                        <strong>Library-wide</strong>
+                    </div>
+                    <div class="metric-row">
+                        <span>Data source</span>
+                        <strong>Backend database</strong>
+                    </div>
+                    <div class="metric-row">
+                        <span>Export format</span>
+                        <strong>CSV</strong>
+                    </div>
+                </div>
+
+            </section>
+
+
+            <!-- ENVIRONMENT -->
+
+            <section class="page" id="page-environment">
+
+                <div class="page-heading">
+                    <div>
+                        <h2>Environment Monitoring</h2>
+                        <p>Environmental readings stored by the backend.</p>
+                    </div>
+                </div>
+
+                <div class="notice">
+                    Environmental readings are displayed only when submitted
+                    to the backend. Values marked simulated are not real
+                    physical sensor measurements.
+                </div>
+
+                <div class="grid three-col"
+                    style="grid-template-columns: repeat(2, minmax(0, 1fr));">
+
+                    <div class="card">
+                        <div class="kpi-label">Temperature</div>
+                        <div class="kpi-value" id="envTemperature">--</div>
+                        <div class="kpi-sub">°C</div>
+                    </div>
+
+                    <div class="card">
+                        <div class="kpi-label">CO₂</div>
+                        <div class="kpi-value" id="envCo2">--</div>
+                        <div class="kpi-sub">ppm</div>
+                    </div>
+
+                </div>
+
+                <div class="card section-gap">
+                    <div class="card-title">Latest Environment Reading</div>
+
+                    <div class="metric-row">
+                        <span>Data source</span>
+                        <strong id="envSource">No data</strong>
+                    </div>
+
+                    <div class="metric-row">
+                        <span>Last update</span>
+                        <strong id="envTime">--</strong>
+                    </div>
+                </div>
+
+                <div class="card section-gap">
+                    <div class="card-title">Add Environment Reading</div>
+                    <div class="card-subtitle">
+                        Submit real or simulated data to the backend.
+                    </div>
+
+                    <form id="environmentForm">
+
+                        <div class="form-grid">
+
+                            <div class="field">
+                                <label>Temperature (°C)</label>
+                                <input type="number" step="any" name="temperature">
+                            </div>
+
+                            <div class="field">
+                                <label>CO₂ (ppm)</label>
+                                <input type="number" step="any" name="co2">
+                            </div>
+
+                            <div class="field">
+                                <label>Data source</label>
+                                <select name="data_source">
+                                    <option value="simulated">Simulated</option>
+                                    <option value="real">Real</option>
+                                    <option value="unknown">Unknown</option>
+                                </select>
+                            </div>
+
+                        </div>
+
+                        <div class="form-actions">
+                            <button class="button" type="submit">
+                                Save Reading
+                            </button>
+                        </div>
+
+                    </form>
+                </div>
+
+            </section>
+
+
+            <!-- OCCUPANCY -->
+
+            <section class="page" id="page-occupancy">
+
+                <div class="page-heading">
+                    <div>
+                        <h2>Library Occupancy</h2>
+                        <p>Latest occupancy reading submitted to the backend.</p>
+                    </div>
+                </div>
+
+                <div class="grid two-col">
+
+                    <div class="card">
+                        <div class="card-title">Current Occupancy</div>
+                        <div class="card-subtitle">Latest recorded reading</div>
+
+                        <div class="big-status" id="occupancyBox">
+                            <h3 id="occupancyTitle">No data</h3>
+                            <p id="occupancyDescription">
+                                Waiting for an occupancy reading.
+                            </p>
+                        </div>
+
+                        <div class="metric-row">
+                            <span>Occupied</span>
+                            <strong id="occupiedValue">--</strong>
+                        </div>
+
+                        <div class="metric-row">
+                            <span>People count</span>
+                            <strong id="peopleCount">--</strong>
+                        </div>
+
+                        <div class="metric-row">
+                            <span>Data source</span>
+                            <strong id="occupancySource">--</strong>
+                        </div>
+
+                        <div class="metric-row">
+                            <span>Last update</span>
+                            <strong id="occupancyTime">--</strong>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-title">Submit Occupancy Reading</div>
+                        <div class="card-subtitle">
+                            This form stores a reading; it does not detect people by itself.
+                        </div>
+
+                        <form id="occupancyForm">
+
+                            <div class="field">
+                                <label>Number of people</label>
+                                <input type="number" min="0" step="1" name="people_count">
+                            </div>
+
+                            <div class="field section-gap">
+                                <label>Data source</label>
+                                <select name="data_source">
+                                    <option value="simulated">Simulated</option>
+                                    <option value="real">Real</option>
+                                    <option value="unknown">Unknown</option>
+                                </select>
+                            </div>
+
+                            <div class="form-actions">
+                                <button class="button" type="submit">
+                                    Save Occupancy
+                                </button>
+                            </div>
+
+                        </form>
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- MICROPHONES -->
+
+            <section class="page" id="page-microphones">
+
+                <div class="page-heading">
+                    <div>
+                        <h2>Microphone Health</h2>
+                        <p>Microphone connection status and last heartbeat.</p>
+                    </div>
+                </div>
+
+                <div class="notice">
+                    Microphone IDs are used for connection health and event
+                    identification only. Noise monitoring remains library-wide.
+                </div>
+
+                <div class="card">
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Microphone</th>
+                                    <th>Connection</th>
+                                    <th>Last Seen</th>
+                                    <th>Note</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="microphonesBody">
+                                <tr><td colspan="5" class="empty">Loading...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card section-gap">
+                    <div class="card-title">Register Microphone Heartbeat</div>
+                    <div class="card-subtitle">
+                        Record the status of a microphone in the database.
+                    </div>
+
+                    <form id="heartbeatForm">
+
+                        <div class="form-grid">
+
+                            <div class="field">
+                                <label>Microphone ID</label>
+                                <input type="text" name="microphone_id" required placeholder="microphone-1">
+                            </div>
+
+                            <div class="field">
+                                <label>Connection status</label>
+                                <select name="online">
+                                    <option value="true">Online</option>
+                                    <option value="false">Offline</option>
+                                </select>
+                            </div>
+
+                            <div class="field">
+                                <label>Note</label>
+                                <input type="text" name="note" placeholder="Optional note">
+                            </div>
+
+                        </div>
+
+                        <div class="form-actions">
+                            <button class="button" type="submit">
+                                Submit Heartbeat
+                            </button>
+                        </div>
+
+                    </form>
+                </div>
+
+            </section>
+
+
+            <!-- ACTUATORS -->
+
+            <section class="page" id="page-actuators">
+
+                <div class="page-heading">
+                    <div>
+                        <h2>Actuator Management</h2>
+                        <p>Database status and queued actuator commands.</p>
+                    </div>
+                </div>
+
+                <div class="notice">
+                    <strong>Important:</strong> No physical hardware worker is
+                    connected. Commands are stored in the database only.
+                    Changing a displayed status does not operate a real device.
+                </div>
+
+                <div class="card">
+                    <div class="card-title">Actuator Status</div>
+                    <div class="card-subtitle">
+                        Stored database states
+                    </div>
+
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Actuator</th>
+                                    <th>State</th>
+                                    <th>Mode</th>
+                                    <th>Updated</th>
+                                </tr>
+                            </thead>
+                            <tbody id="actuatorsBody">
+                                <tr><td colspan="4" class="empty">Loading...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="grid two-col section-gap">
+
+                    <div class="card">
+                        <div class="card-title">Queue New Command</div>
+                        <div class="card-subtitle">
+                            Store a pending command. It will not physically execute.
+                        </div>
+
+                        <form id="actuatorForm">
+
+                            <div class="field">
+                                <label>Actuator</label>
+                                <select name="actuator_name" required>
+                                    <option value="fan">Fan</option>
+                                    <option value="window">Window</option>
+                                    <option value="lights">Lights</option>
+                                </select>
+                            </div>
+
+                            <div class="field section-gap">
+                                <label>Command</label>
+                                <select name="command" required>
+                                    <option value="on">ON</option>
+                                    <option value="off">OFF</option>
+                                    <option value="open">OPEN</option>
+                                    <option value="close">CLOSE</option>
+                                </select>
+                            </div>
+
+                            <div class="field section-gap">
+                                <label>Value (optional)</label>
+                                <input type="text" name="value" placeholder="Optional value">
+                            </div>
+
+                            <div class="form-actions">
+                                <button class="button" type="submit">
+                                    Add to Queue
+                                </button>
+                            </div>
+
+                        </form>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-title">Pending Commands</div>
+                        <div class="card-subtitle">
+                            Commands awaiting a hardware worker
+                        </div>
+
+                        <div id="pendingCommands">
+                            <div class="empty">Loading commands...</div>
+                        </div>
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- SETTINGS -->
+
+            <section class="page" id="page-settings">
+
+                <div class="page-heading">
+                    <div>
+                        <h2>System Settings</h2>
+                        <p>Configuration values saved in the database.</p>
+                    </div>
+                </div>
+
+                <div class="card">
+
+                    <form id="settingsForm">
+
+                        <div class="form-grid">
+
+                            <div class="field">
+                                <label>Noise score threshold</label>
+                                <input type="number" name="noise_threshold"
+                                    min="0" max="1" step="0.01">
+                            </div>
+
+                            <div class="field">
+                                <label>Required consecutive noise readings</label>
+                                <input type="number" name="required_noise_streak"
+                                    min="1" step="1">
+                            </div>
+
+                            <div class="field">
+                                <label>Minimum RMS</label>
+                                <input type="number" name="minimum_noise_rms"
+                                    min="0" step="0.001">
+                            </div>
+
+                            <div class="field">
+                                <label>Temperature target (°C)</label>
+                                <input type="number" name="temperature_target"
+                                    step="0.1">
+                            </div>
+
+                            <div class="field">
+                                <label>CO₂ limit (ppm)</label>
+                                <input type="number" name="co2_limit"
+                                    min="0" step="1">
+                            </div>
+
+                            <div class="field">
+                                <label>Notifications</label>
+                                <select name="notifications_enabled">
+                                    <option value="true">Enabled</option>
+                                    <option value="false">Disabled</option>
+                                </select>
+                            </div>
+
+                        </div>
+
+                        <div class="form-actions">
+                            <button class="button" type="submit">
+                                Save Settings
+                            </button>
+
+                            <button class="button secondary" type="button"
+                                onclick="loadSettings()">
+                                Reload Settings
+                            </button>
+                        </div>
+
+                    </form>
+
+                </div>
+
+                <div class="notice section-gap">
+                    Changes to the noise threshold, required streak, and
+                    minimum RMS affect the backend's noise evaluation.
+                    The environment settings are stored configuration values;
+                    they do not control physical devices in this version.
+                </div>
+
+            </section>
+
+
+            <!-- SYSTEM INFO -->
+
+            <section class="page" id="page-system">
+
+                <div class="page-heading">
+                    <div>
+                        <h2>System Information</h2>
+                        <p>Backend, AI model, and project configuration.</p>
+                    </div>
+                </div>
+
+                <div class="grid two-col">
+
+                    <div class="card">
+                        <div class="card-title">Backend Status</div>
+
+                        <div class="metric-row">
+                            <span>API status</span>
+                            <strong id="systemApiStatus">Checking...</strong>
+                        </div>
+
+                        <div class="metric-row">
+                            <span>Database</span>
+                            <strong id="systemDatabase">--</strong>
+                        </div>
+
+                        <div class="metric-row">
+                            <span>Model loaded</span>
+                            <strong id="systemModel">--</strong>
+                        </div>
+
+                        <div class="metric-row">
+                            <span>Dashboard</span>
+                            <strong id="systemDashboard">--</strong>
+                        </div>
+
+                        <div class="metric-row">
+                            <span>Last health check</span>
+                            <strong id="systemTime">--</strong>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-title">AI Model Details</div>
+
+                        <div class="metric-row">
+                            <span>Feature count</span>
+                            <strong id="systemFeatures">40</strong>
+                        </div>
+
+                        <div class="metric-row">
+                            <span>Class 0</span>
+                            <strong>Normal</strong>
+                        </div>
+
+                        <div class="metric-row">
+                            <span>Class 1</span>
+                            <strong>Noise</strong>
+                        </div>
+
+                        <div class="metric-row">
+                            <span>Audio sample rate</span>
+                            <strong>22050 Hz</strong>
+                        </div>
+
+                        <div class="metric-row">
+                            <span>Audio duration</span>
+                            <strong>4 seconds</strong>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="card section-gap">
+                    <div class="card-title">Project Architecture</div>
+
+                    <div class="metric-row">
+                        <span>Frontend</span>
+                        <strong>HTML / CSS / JavaScript</strong>
+                    </div>
+
+                    <div class="metric-row">
+                        <span>Backend</span>
+                        <strong>Python / Flask</strong>
+                    </div>
+
+                    <div class="metric-row">
+                        <span>Database</span>
+                        <strong>SQLite</strong>
+                    </div>
+
+                    <div class="metric-row">
+                        <span>AI model</span>
+                        <strong>Joblib model</strong>
+                    </div>
+
+                    <div class="metric-row">
+                        <span>Audio features</span>
+                        <strong>20 MFCC means + 20 MFCC standard deviations</strong>
+                    </div>
+
+                    <div class="metric-row">
+                        <span>Monitoring scope</span>
+                        <strong>Entire library</strong>
+                    </div>
+
+                    <div class="metric-row">
+                        <span>Notification delivery</span>
+                        <strong>In-site only</strong>
+                    </div>
+
+                    <div class="metric-row">
+                        <span>Physical hardware</span>
+                        <strong><span class="badge orange">Not connected</span></strong>
+                    </div>
+                </div>
+
+            </section>
+
+        </div>
+    </main>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+
+<script>
+"use strict";
+
+const API_BASE = "";
+
+const API = {
+    health: "/api/health",
+    telemetry: "/api/library-telemetry",
+    noiseStatus: "/api/noise-monitor/status",
+    alerts: "/api/alerts",
+    notifications: "/api/notifications",
+    reports: "/api/reports/summary",
+    export: "/api/reports/export",
+    environment: "/api/environment",
+    environmentLatest: "/api/environment/latest",
+    occupancy: "/api/occupancy",
+    occupancyLatest: "/api/occupancy/latest",
+    microphones: "/api/microphones/status",
+    heartbeat: "/api/microphones/heartbeat",
+    actuators: "/api/actuators/status",
+    actuatorCommands: "/api/actuators/commands",
+    actuatorCommand: "/api/actuators/command",
+    settings: "/api/settings"
+};
+
+const POLL_INTERVAL = 5000;
+
+let healthData = null;
+let telemetryData = null;
+let noiseData = null;
+let reportData = null;
+let hourChart = null;
+let classificationChart = null;
+
+let lastEvents = [];
+let refreshInProgress = false;
+
+function $(id) {
+    return document.getElementById(id);
+}
+
+function safeNumber(value, decimals = 2) {
+    const number = Number(value);
+
+    if (!Number.isFinite(number)) {
+        return "--";
+    }
+
+    return number.toFixed(decimals);
+}
+
+function formatDate(value) {
+    if (!value) return "--";
+
+    const date = new Date(value);
+
+    if (Number.isNaN(date.getTime())) {
+        return String(value);
+    }
+
+    return date.toLocaleString();
+}
+
+function escapeHTML(value) {
+    return String(value ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+}
+
+function badge(text, type = "") {
+    return `<span class="badge ${type}">${escapeHTML(text)}</span>`;
+}
+
+function showToast(message) {
+    const toast = $("toast");
+
+    toast.textContent = message;
+    toast.style.display = "block";
+
+    clearTimeout(showToast.timer);
+
+    showToast.timer = setTimeout(() => {
+        toast.style.display = "none";
+    }, 3500);
+}
+
+async function apiRequest(path, options = {}) {
+
+    const response = await fetch(API_BASE + path, {
+        ...options,
+        headers: {
+            ...(options.body instanceof FormData
+                ? {}
+                : { "Content-Type": "application/json" }),
+            ...(options.headers || {})
+        }
+    });
+
+    const contentType = response.headers.get("content-type") || "";
+
+    let data;
+
+    if (contentType.includes("application/json")) {
+        data = await response.json();
+    } else {
+        data = await response.text();
+    }
+
+    if (!response.ok) {
+
+        const message =
+            typeof data === "object"
+                ? data.error || data.message || `HTTP ${response.status}`
+                : data || `HTTP ${response.status}`;
+
+        throw new Error(message);
+    }
+
+    return data;
+}
+
+function setConnection(online) {
+
+    const status = $("connectionStatus");
+    const dot = $("sidebarDot");
+    const label = $("sidebarConnection");
+
+    if (online) {
+
+        status.textContent = "● Backend Online";
+        status.className = "status-pill online";
+
+        dot.style.background = "#16a36a";
+        label.textContent = "Backend connected";
+
+    } else {
+
+        status.textContent = "● Backend Offline";
+        status.className = "status-pill";
+
+        dot.style.background = "#e34c5c";
+        label.textContent = "Connection failed";
+    }
+}
+
+
+const pageTitles = {
+    overview: "Overview",
+    monitor: "Live Monitor",
+    audio: "Audio Analysis",
+    alerts: "Noise Alerts",
+    notifications: "Notification Center",
+    analytics: "Analytics",
+    environment: "Environment Monitoring",
+    occupancy: "Occupancy",
+    microphones: "Microphone Health",
+    actuators: "Actuator Management",
+    settings: "System Settings",
+    system: "System Information"
+};
+
+document.querySelectorAll(".nav-button").forEach(button => {
+
+    button.addEventListener("click", () => {
+
+        const page = button.dataset.page;
+
+        document.querySelectorAll(".nav-button")
+            .forEach(item => item.classList.remove("active"));
+
+        document.querySelectorAll(".page")
+            .forEach(item => item.classList.remove("active"));
+
+        button.classList.add("active");
+
+        const target = $("page-" + page);
+
+        if (target) {
+            target.classList.add("active");
+        }
+
+        $("topTitle").textContent = pageTitles[page] || "LibraSense";
+
+        loadPageData(page);
+    });
+});
+
+async function loadPageData(page) {
+
+    try {
+
+        if (page === "alerts") await loadAlerts();
+        if (page === "notifications") await loadNotifications();
+        if (page === "environment") await loadEnvironment();
+        if (page === "occupancy") await loadOccupancy();
+        if (page === "microphones") await loadMicrophones();
+        if (page === "actuators") await loadActuators();
+        if (page === "settings") await loadSettings();
+        if (page === "analytics") await loadAnalytics();
+        if (page === "system") await loadHealth();
+
+    } catch (error) {
+        showToast(error.message);
+    }
+}
+
+async function loadHealth() {
+
+    try {
+
+        const data = await apiRequest(API.health);
+
+        healthData = data;
+
+        setConnection(data.status === "online");
+
+        $("audioModelStatus").textContent =
+            data.model_loaded ? "Loaded" : "Not loaded";
+
+        $("systemApiStatus").textContent = data.status || "--";
+
+        $("systemDatabase").textContent =
+            data.database ? "Configured" : "--";
+
+        $("systemModel").textContent =
+            data.model_loaded ? "Loaded" : "Not loaded";
+
+        $("systemDashboard").textContent =
+            data.dashboard_exists ? "Available" : "Not found";
+
+        $("systemFeatures").textContent =
+            data.model_expected_features ?? 40;
+
+        $("systemTime").textContent =
+            formatDate(data.timestamp);
+
+    } catch (error) {
+
+        setConnection(false);
+
+        $("audioModelStatus").textContent = "Unavailable";
+        $("systemApiStatus").textContent = "Offline";
+
+        throw error;
+    }
+}
+
+async function loadTelemetry() {
+
+    const [telemetry, noise, report] = await Promise.all([
+        apiRequest(API.telemetry + "?limit=100"),
+        apiRequest(API.noiseStatus),
+        apiRequest(API.reports)
+    ]);
+
+    telemetryData = telemetry;
+    noiseData = noise;
+    reportData = report;
+
+    lastEvents = Array.isArray(telemetry.events)
+        ? telemetry.events
+        : [];
+
+    updateOverview();
+}
+
+function updateOverview() {
+
+    if (!telemetryData || !reportData) return;
+
+    const report = reportData;
+    const latest = telemetryData.latest || {};
+
+    $("totalEvents").textContent =
+        report.total_events ?? 0;
+
+    $("noiseEvents").textContent =
+        report.noise_events ?? 0;
+
+    $("activeAlerts").textContent =
+        report.active_alerts ?? 0;
+
+    $("unreadCount").textContent =
+        report.unread_notifications ?? 0;
+
+    $("analyticsTotal").textContent =
+        report.total_events ?? 0;
+
+    $("analyticsNoise").textContent =
+        report.noise_events ?? 0;
+
+    $("analyticsActive").textContent =
+        report.active_alerts ?? 0;
+
+    $("analyticsUnread").textContent =
+        report.unread_notifications ?? 0;
+
+    const classification = latest.classification || "No data";
+
+    $("latestClassification").innerHTML =
+        classification === "Noise"
+            ? badge("Noise", "red")
+            : classification === "Normal"
+                ? badge("Normal", "green")
+                : escapeHTML(classification);
+
+    $("latestConfidence").textContent =
+        latest.confidence == null
+            ? "--"
+            : safeNumber(latest.confidence * 100, 1) + "%";
+
+    $("latestNoiseScore").textContent =
+        latest.noise_score == null
+            ? "--"
+            : safeNumber(latest.noise_score);
+
+    $("latestRms").textContent =
+        latest.rms_value == null
+            ? "--"
+            : safeNumber(latest.rms_value, 5);
+
+    $("latestMic").textContent =
+        latest.microphone_id || "--";
+
+    $("latestTime").textContent =
+        formatDate(latest.created_at);
+
+    updateNoiseState();
+
+    updateRecentEvents();
+}
+
+function updateNoiseState() {
+
+    const state = noiseData || {};
+
+    const active = Boolean(state.noise_active);
+
+    $("confirmationCount").textContent =
+        state.confirmation_count ?? 0;
+
+    $("noiseDuration").textContent =
+        safeNumber(state.noise_duration_seconds ?? 0, 1)
+        + " seconds";
+
+    $("nextAlert").textContent =
+        state.next_alert_in_seconds == null
+            ? "--"
+            : safeNumber(state.next_alert_in_seconds, 0) + " seconds";
+
+    $("monitorActive").textContent =
+        active ? "Yes" : "No";
+
+    $("monitorStreak").textContent =
+        state.confirmation_count ?? 0;
+
+    $("firstNoiseAt").textContent =
+        formatDate(state.first_noise_at);
+
+    $("firstAlertAt").textContent =
+        formatDate(state.first_alert_at);
+
+    $("lastAlertAt").textContent =
+        formatDate(state.last_alert_at);
+
+    const title = active ? "Noise Confirmed" : "Normal / Waiting";
+
+    const description = active
+        ? "Noise has been confirmed in the library."
+        : "No currently confirmed noise event.";
+
+    $("noiseStatusTitle").textContent = title;
+    $("noiseStatusDescription").textContent = description;
+
+    $("monitorStatusTitle").textContent = title;
+    $("monitorStatusDescription").textContent = description;
+
+    $("noiseStatusBox").classList.toggle("noise", active);
+    $("monitorStatusBox").classList.toggle("noise", active);
+
+    $("requiredReadings").textContent =
+        state.required_noise_streak
+        ?? healthData?.noise_state?.required_noise_streak
+        ?? 2;
+
+    $("minimumRmsDisplay").textContent =
+        safeNumber(state.minimum_noise_rms ?? 0.02, 4);
+
+    $("thresholdDisplay").textContent =
+        safeNumber(state.noise_threshold ?? 0.65, 3);
+}
+
+function updateRecentEvents() {
+
+    const body = $("recentEventsBody");
+
+    if (!lastEvents.length) {
+
+        body.innerHTML =
+            `<tr><td colspan="6" class="empty">No events recorded yet.</td></tr>`;
+
+        return;
+    }
+
+    body.innerHTML = lastEvents.slice(0, 8).map(event => {
+
+        const isNoise = event.classification === "Noise";
+
+        return `
+            <tr>
+                <td>#${escapeHTML(event.id)}</td>
+                <td>${badge(event.classification, isNoise ? "red" : "green")}</td>
+                <td>${event.confidence == null ? "--" : safeNumber(event.confidence * 100, 1) + "%"}</td>
+                <td>${event.rms_value == null ? "--" : safeNumber(event.rms_value, 5)}</td>
+                <td>${Number(event.is_confirmed) === 1 ? badge("Yes", "red") : badge("No")}</td>
+                <td>${escapeHTML(formatDate(event.created_at))}</td>
+            </tr>
+        `;
+    }).join("");
+}
+
+
+async function uploadAudio() {
+
+    const input = $("audioFile");
+    const button = $("uploadButton");
+    const result = $("audioResult");
+
+    if (!input.files || !input.files.length) {
+
+        result.className = "result-box error";
+        result.textContent = "Please select an audio file first.";
+
+        return;
+    }
+
+    const file = input.files[0];
+
+    if (file.size > 20 * 1024 * 1024) {
+
+        result.className = "result-box error";
+        result.textContent = "File is larger than the 20 MB limit.";
+
+        return;
+    }
+
+    const formData = new FormData();
+
+    formData.append("audio", file);
+    formData.append("microphone_id", "dashboard-upload");
+
+    button.disabled = true;
+    button.textContent = "Analyzing...";
+
+    result.className = "result-box";
+    result.textContent = "Uploading audio and waiting for AI analysis...";
+
+    try {
+
+        const response = await apiRequest(
+            API.telemetry,
+            {
+                method: "POST",
+                body: formData
+            }
+        );
+
+        result.className = "result-box success";
+
+        result.innerHTML = `
+            <strong>Analysis completed successfully</strong><br>
+            Classification:
+            ${badge(
+                response.classification,
+                response.classification === "Noise" ? "red" : "green"
+            )}
+            <br>
+            Confidence:
+            ${response.confidence == null
+                ? "--"
+                : safeNumber(response.confidence * 100, 1) + "%"}
+            <br>
+            Noise score:
+            ${response.noise_score == null
+                ? "--"
+                : safeNumber(response.noise_score)}
+            <br>
+            RMS:
+            ${safeNumber(response.rms_value, 5)}
+            <br>
+            Features:
+            ${escapeHTML(response.feature_count ?? 40)}
+            <br>
+            Noise confirmed:
+            ${response.noise_confirmed ? "Yes" : "No"}
+            <br>
+            Alert triggered:
+            ${response.alert_triggered ? "Yes" : "No"}
+            <br>
+            Notification created:
+            ${response.notification_created ? "Yes" : "No"}
+            <br>
+            Event ID:
+            ${escapeHTML(response.event_id)}
+        `;
+
+        showToast("Audio analyzed successfully.");
+
+        await refreshAll();
+
+    } catch (error) {
+
+        result.className = "result-box error";
+        result.textContent = "Analysis failed: " + error.message;
+
+    } finally {
+
+        button.disabled = false;
+        button.textContent = "Analyze Audio";
+    }
+}
+
+
+async function loadAlerts() {
+
+    const alerts = await apiRequest(API.alerts + "?limit=100");
+
+    const body = $("alertsBody");
+
+    if (!Array.isArray(alerts) || alerts.length === 0) {
+
+        body.innerHTML =
+            `<tr><td colspan="8" class="empty">No confirmed alerts yet.</td></tr>`;
+
+        return;
+    }
+
+    body.innerHTML = alerts.map(alert => {
+
+        const status = alert.status || "active";
+
+        return `
+            <tr>
+                <td>#${escapeHTML(alert.id)}</td>
+                <td>${badge(alert.classification, "red")}</td>
+                <td>${badge(alert.severity || "warning", "orange")}</td>
+                <td>${alert.rms_value == null ? "--" : safeNumber(alert.rms_value, 5)}</td>
+                <td>${alert.duration_seconds == null ? "--" : safeNumber(alert.duration_seconds, 1) + " s"}</td>
+                <td>${badge(status, status === "resolved" ? "green" : "orange")}</td>
+                <td>${escapeHTML(formatDate(alert.created_at))}</td>
+                <td>
+                    <div class="inline-actions">
+                        <button class="button small secondary"
+                            onclick="changeAlertStatus(${Number(alert.id)}, 'acknowledged')">
+                            Review
+                        </button>
+                        <button class="button small success"
+                            onclick="changeAlertStatus(${Number(alert.id)}, 'resolved')">
+                            Resolve
+                        </button>
+                    </div>
+                </td>
+            </tr>
+        `;
+    }).join("");
+}
+
+async function changeAlertStatus(id, status) {
+
+    try {
+
+        await apiRequest(
+            API.alerts + "/" + id,
+            {
+                method: "PATCH",
+                body: JSON.stringify({ status })
+            }
+        );
+
+        showToast("Alert status updated.");
+
+        await loadAlerts();
+        await loadTelemetry();
+
+    } catch (error) {
+        showToast(error.message);
+    }
+}
+
+
+async function loadNotifications() {
+
+    const data = await apiRequest(API.notifications + "?limit=100");
+
+    const notifications = data.notifications || [];
+
+    $("notificationBadge").textContent =
+        `${data.unread_count ?? 0} unread`;
+
+    $("unreadCount").textContent =
+        data.unread_count ?? 0;
+
+    const container = $("notificationsList");
+
+    if (!notifications.length) {
+
+        container.innerHTML =
+            `<div class="empty">No notifications available.</div>`;
+
+        return;
+    }
+
+    container.innerHTML = notifications.map(item => {
+
+        const status = item.status || "New";
+
+        return `
+            <div class="notification-item">
+
+                <h4>${escapeHTML(item.title)}</h4>
+
+                <p>${escapeHTML(item.message)}</p>
+
+                <small>
+                    ${escapeHTML(formatDate(item.created_at))}
+                    &nbsp; · &nbsp;
+                    ${badge(status, status === "New" ? "orange" : "green")}
+                </small>
+
+                <div class="inline-actions" style="margin-top:10px;">
+                    <button class="button small secondary"
+                        onclick="updateNotification(${Number(item.id)}, 'Under Review')">
+                        Under Review
+                    </button>
+
+                    <button class="button small success"
+                        onclick="updateNotification(${Number(item.id)}, 'Notified')">
+                        Mark as Read
+                    </button>
+                </div>
+
+            </div>
+        `;
+    }).join("");
+}
+
+async function updateNotification(id, status) {
+
+    try {
+
+        await apiRequest(
+            API.notifications + "/" + id,
+            {
+                method: "PATCH",
+                body: JSON.stringify({ status })
+            }
+        );
+
+        showToast("Notification updated.");
+
+        await loadNotifications();
+        await loadTelemetry();
+
+    } catch (error) {
+        showToast(error.message);
+    }
+}
+
+async function loadAnalytics() {
+
+    const [summary, telemetry] = await Promise.all([
+        apiRequest(API.reports),
+        apiRequest(API.telemetry + "?limit=1000")
+    ]);
+
+    reportData = summary;
+
+    $("analyticsTotal").textContent =
+        summary.total_events ?? 0;
+
+    $("analyticsNoise").textContent =
+        summary.noise_events ?? 0;
+
+    $("analyticsActive").textContent =
+        summary.active_alerts ?? 0;
+
+    $("analyticsUnread").textContent =
+        summary.unread_notifications ?? 0;
+
+    const hours = Array.isArray(summary.noise_by_hour)
+        ? summary.noise_by_hour
+        : [];
+
+    const hourMap = {};
+
+    for (let hour = 0; hour < 24; hour++) {
+        hourMap[String(hour).padStart(2, "0")] = 0;
+    }
+
+    hours.forEach(item => {
+        if (item.hour != null) {
+            hourMap[String(item.hour).padStart(2, "0")] =
+                Number(item.count) || 0;
+        }
+    });
+
+    const hourLabels = Object.keys(hourMap);
+    const hourValues = Object.values(hourMap);
+
+    if (hourChart) {
+        hourChart.destroy();
+    }
+
+    hourChart = new Chart($("hourChart"), {
+        type: "bar",
+        data: {
+            labels: hourLabels,
+            datasets: [{
+                label: "Confirmed noise events",
+                data: hourValues,
+                backgroundColor: "#4361ee",
+                borderRadius: 5
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: { precision: 0 }
+                }
+            }
+        }
+    });
+
+    const events = Array.isArray(telemetry.events)
+        ? telemetry.events
+        : [];
+
+    const normalCount = events.filter(
+        event => event.classification === "Normal"
+    ).length;
+
+    const noiseCount = events.filter(
+        event => event.classification === "Noise"
+    ).length;
+
+    if (classificationChart) {
+        classificationChart.destroy();
+    }
+
+    classificationChart = new Chart($("classificationChart"), {
+        type: "doughnut",
+        data: {
+            labels: ["Normal", "Noise"],
+            datasets: [{
+                data: [normalCount, noiseCount],
+                backgroundColor: ["#16a36a", "#e34c5c"],
+                borderWidth: 0
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: "bottom"
+                }
+            }
+        }
+    });
+}
+
+async function loadEnvironment() {
+
+    const data = await apiRequest(API.environmentLatest);
+
+    $("envTemperature").textContent =
+        data.temperature == null
+            ? "--"
+            : safeNumber(data.temperature, 1);
+
+    $("envCo2").textContent =
+        data.co2 == null
+            ? "--"
+            : safeNumber(data.co2, 1);
+
+    $("envSource").innerHTML =
+        data.data_source
+            ? badge(
+                data.data_source,
+                data.data_source === "real" ? "green" : "orange"
+            )
+            : "No data";
+
+    $("envTime").textContent =
+        formatDate(data.created_at);
+}
+
+$("environmentForm").addEventListener("submit", async event => {
+
+    event.preventDefault();
+
+    const form = event.currentTarget;
+    const formData = new FormData(form);
+
+    const data = {};
+
+    for (const [key, value] of formData.entries()) {
+
+        if (key === "data_source") {
+            data[key] = value;
+        } else if (value.trim() !== "") {
+            data[key] = Number(value);
+        }
+    }
+
+    try {
+
+        await apiRequest(
+            API.environment,
+            {
+                method: "POST",
+                body: JSON.stringify(data)
+            }
+        );
+
+        showToast("Environment reading saved.");
+
+        form.reset();
+
+        await loadEnvironment();
+        await loadTelemetry();
+
+    } catch (error) {
+        showToast(error.message);
+    }
+});
+
+async function loadOccupancy() {
+
+    const data = await apiRequest(API.occupancyLatest);
+
+    if (!data || !Object.keys(data).length) {
+
+        $("occupancyTitle").textContent = "No data";
+        $("occupancyDescription").textContent =
+            "Waiting for an occupancy reading.";
+
+        $("occupiedValue").textContent = "--";
+        $("peopleCount").textContent = "--";
+        $("occupancySource").textContent = "--";
+        $("occupancyTime").textContent = "--";
+
+        return;
+    }
+
+    const occupied = Number(data.occupied) === 1;
+
+    $("occupancyTitle").textContent =
+        occupied ? "Occupied" : "Not Occupied";
+
+    $("occupancyDescription").textContent =
+        "Latest stored occupancy reading.";
+
+    $("occupancyBox").classList.toggle("noise", occupied);
+
+    $("occupiedValue").textContent =
+        occupied ? "Yes" : "No";
+
+    $("peopleCount").textContent =
+        data.people_count ?? "--";
+
+    $("occupancySource").textContent =
+        data.data_source || "unknown";
+
+    $("occupancyTime").textContent =
+        formatDate(data.created_at);
+}
+
+$("occupancyForm").addEventListener("submit", async event => {
+
+    event.preventDefault();
+
+    const formData = new FormData(event.currentTarget);
+
+    const people = formData.get("people_count");
+
+    if (people === "") {
+        showToast("Please enter the number of people.");
+        return;
+    }
+
+    const data = {
+        people_count: Number(people),
+        data_source: formData.get("data_source")
+    };
+
+    try {
+
+        await apiRequest(
+            API.occupancy,
+            {
+                method: "POST",
+                body: JSON.stringify(data)
+            }
+        );
+
+        showToast("Occupancy reading saved.");
+
+        event.currentTarget.reset();
+
+        await loadOccupancy();
+
+    } catch (error) {
+        showToast(error.message);
+    }
+});
+
+
+async function loadMicrophones() {
+
+    const microphones = await apiRequest(API.microphones);
+
+    const body = $("microphonesBody");
+
+    if (!Array.isArray(microphones) || !microphones.length) {
+
+        body.innerHTML =
+            `<tr><td colspan="5" class="empty">No microphones registered yet.</td></tr>`;
+
+        return;
+    }
+
+    body.innerHTML = microphones.map(mic => {
+
+        return `
+            <tr>
+                <td>#${escapeHTML(mic.id)}</td>
+                <td>${escapeHTML(mic.microphone_id || "--")}</td>
+                <td>
+                    ${Number(mic.online) === 1
+                        ? badge("Online", "green")
+                        : badge("Offline", "red")}
+                </td>
+                <td>${escapeHTML(formatDate(mic.last_seen))}</td>
+                <td>${escapeHTML(mic.note || "--")}</td>
+            </tr>
+        `;
+    }).join("");
+}
+
+$("heartbeatForm").addEventListener("submit", async event => {
+
+    event.preventDefault();
+
+    const formData = new FormData(event.currentTarget);
+
+    const data = {
+        microphone_id: formData.get("microphone_id"),
+        online: formData.get("online") === "true",
+        note: formData.get("note")
+    };
+
+    try {
+
+        await apiRequest(
+            API.heartbeat,
+            {
+                method: "POST",
+                body: JSON.stringify(data)
+            }
+        );
+
+        showToast("Microphone heartbeat saved.");
+
+        event.currentTarget.reset();
+
+        await loadMicrophones();
+
+    } catch (error) {
+        showToast(error.message);
+    }
+});
+
+async function loadActuators() {
+
+    const [statusData, commands] = await Promise.all([
+        apiRequest(API.actuators),
+        apiRequest(API.actuatorCommands + "?limit=100")
+    ]);
+
+    const body = $("actuatorsBody");
+
+    const actuators = statusData.actuators || [];
+
+    if (!actuators.length) {
+
+        body.innerHTML =
+            `<tr><td colspan="4" class="empty">No actuator records found.</td></tr>`;
+
+    } else {
+
+        body.innerHTML = actuators.map(item => {
+
+            return `
+                <tr>
+                    <td>${escapeHTML(item.actuator_name)}</td>
+                    <td>${badge(item.state, item.state === "on" ? "green" : "")}</td>
+                    <td>${escapeHTML(item.mode)}</td>
+                    <td>${escapeHTML(formatDate(item.updated_at))}</td>
+                </tr>
+            `;
+        }).join("");
+    }
+
+    const container = $("pendingCommands");
+
+    const pending = Array.isArray(commands)
+        ? commands.filter(command => command.status === "pending")
+        : [];
+
+    if (!pending.length) {
+
+        container.innerHTML =
+            `<div class="empty">No pending commands.</div>`;
+
+        return;
+    }
+
+    container.innerHTML = pending.slice(0, 10).map(command => {
+
+        return `
+            <div class="notification-item">
+                <h4>${escapeHTML(command.actuator_name)} — ${escapeHTML(command.command)}</h4>
+                <p>
+                    Command ID: #${escapeHTML(command.id)}
+                    <br>
+                    Status: ${badge(command.status, "orange")}
+                    <br>
+                    Physical execution: No
+                </p>
+                <small>${escapeHTML(formatDate(command.created_at))}</small>
+            </div>
+        `;
+    }).join("");
+}
+
+$("actuatorForm").addEventListener("submit", async event => {
+
+    event.preventDefault();
+
+    const formData = new FormData(event.currentTarget);
+
+    const data = {
+        actuator_name: formData.get("actuator_name"),
+        command: formData.get("command"),
+        value: formData.get("value") || null
+    };
+
+    try {
+
+        const result = await apiRequest(
+            API.actuatorCommand,
+            {
+                method: "POST",
+                body: JSON.stringify(data)
+            }
+        );
+
+        showToast(
+            `Command #${result.command_id} added to queue only.`
+        );
+
+        event.currentTarget.reset();
+
+        await loadActuators();
+
+    } catch (error) {
+        showToast(error.message);
+    }
+});
+
+async function loadSettings() {
+
+    const settings = await apiRequest(API.settings);
+
+    const form = $("settingsForm");
+
+    Object.entries(settings).forEach(([key, value]) => {
+
+        const field = form.elements.namedItem(key);
+
+        if (!field) return;
+
+        if (typeof value === "boolean") {
+            field.value = String(value);
+        } else {
+            field.value = value;
+        }
+    });
+}
+
+$("settingsForm").addEventListener("submit", async event => {
+
+    event.preventDefault();
+
+    const formData = new FormData(event.currentTarget);
+
+    const data = {};
+
+    for (const [key, value] of formData.entries()) {
+
+        if (key === "notifications_enabled") {
+
+            data[key] = value === "true";
+
+        } else {
+
+            data[key] = Number(value);
+
+            if (!Number.isFinite(data[key])) {
+                showToast("Please check the settings values.");
+                return;
+            }
+        }
+    }
+
+    if (
+        data.noise_threshold < 0 ||
+        data.noise_threshold > 1
+    ) {
+        showToast("Noise threshold must be between 0 and 1.");
+        return;
+    }
+
+    if (data.required_noise_streak < 1) {
+        showToast("Required readings must be at least 1.");
+        return;
+    }
+
+    if (data.minimum_noise_rms < 0) {
+        showToast("Minimum RMS cannot be negative.");
+        return;
+    }
+
+    try {
+
+        await apiRequest(
+            API.settings,
+            {
+                method: "PUT",
+                body: JSON.stringify(data)
+            }
+        );
+
+        showToast("Settings saved successfully.");
+
+        await loadSettings();
+        await loadTelemetry();
+
+    } catch (error) {
+        showToast(error.message);
+    }
+});
+
+async function exportReport() {
+
+    try {
+
+        const response = await fetch(API_BASE + API.export);
+
+        if (!response.ok) {
+            throw new Error("Could not export the report.");
+        }
+
+        const blob = await response.blob();
+
+        const url = URL.createObjectURL(blob);
+
+        const link = document.createElement("a");
+
+        link.href = url;
+        link.download = "librasense_library_report.csv";
+
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+
+        URL.revokeObjectURL(url);
+
+        showToast("CSV report downloaded.");
+
+    } catch (error) {
+        showToast(error.message);
+    }
+}
+
+async function refreshAll() {
+
+    if (refreshInProgress) return;
+
+    refreshInProgress = true;
+
+    try {
+
+        await loadHealth();
+
+        await loadTelemetry();
+
+    } catch (error) {
+
+        console.error("Dashboard refresh error:", error);
+
+        setConnection(false);
+
+    } finally {
+
+        refreshInProgress = false;
+    }
+}
+
+async function initializeDashboard() {
+
+    await refreshAll();
+
+    // Load data for the initially visible page.
+    try {
+
+        await loadPageData("overview");
+
+    } catch (error) {
+
+        console.error(error);
+    }
+
+    // Refresh dashboard data periodically.
+    setInterval(async () => {
+
+        await refreshAll();
+
+        const activePage = document.querySelector(".page.active");
+
+        if (!activePage) return;
+
+        const page = activePage.id.replace("page-", "");
+
+        if (page === "alerts") {
+            loadAlerts().catch(console.error);
+        }
+
+        if (page === "notifications") {
+            loadNotifications().catch(console.error);
+        }
+
+    }, POLL_INTERVAL);
+}
+
+initializeDashboard();
+
+</script>
+
+</body>
+</html> 

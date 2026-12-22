@@ -1,0 +1,10 @@
+# Backend machine (backend.py + dashboard.html + library_audio_model.joblib)
+# System packages first:
+#   sudo apt install -y libsndfile1 ffmpeg
+flask
+flask-cors
+joblib
+scikit-learn==1.9.1      # model was pickled with this version
+librosa
+numpy
+requests
