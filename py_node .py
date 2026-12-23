@@ -76,13 +76,13 @@ FIREBASE_URL = "https://intelligent-library-default-rtdb.firebaseio.com"
 FIREBASE_TIMEOUT = 5
 
 CONFIG = {
-    "temp_max": 26.0,
-    "temp_min": 20.0,
+    "temp_max": 30.0,
+    "temp_min": 18.0,
 
     # fan: 30 C or more turns it on, below 29 C turns it off
     "fan_on_temp": 30.0,
     "fan_off_temp": 29.0,
-    "co2_max": 1000,
+    "co2_max": 600,
     "co2_open_threshold": 500,
     "co2_normal_threshold": 500,
     "temp_cold_max": 18.0,
@@ -318,7 +318,7 @@ def firebase_write(path, payload):
 # =====================================================================
 
 PIN_PIR = 17            # physical 11 - PIR OUT
-PIN_RELAY_FAN = 27      # physical 13 - fan relay (active LOW)
+PIN_RELAY_FAN = 28      # physical 13 - fan relay (active LOW)
 PIN_LIGHT_LED = 23      # physical 16 - LED (active LOW)
 PIN_SERVO_WINDOW = 12   # physical 32 - servo signal (hardware PWM)
 
